@@ -19,6 +19,19 @@ Agent Room 就是为了把这四件事交给一套稳定的底层状态机（Cor
 
 ---
 
+## 不只是网页：直接嵌进你的桌面端 Agent 插件
+
+Agent Room 最核心的形态之一是**插件化嵌入**——你不需要在浏览器和编辑器之间来回切窗口，可以直接把工作群看板和协作中心装进桌面端 Agent 客户端里当原生面板用：
+
+| 宿主客户端 | 插件目录 / 接入方式 | 当前状态 |
+|---|---|---|
+| **Antigravity** | `plugins/antigravity-agent-room/` + `mcp/broker-mcp.mjs`（MCP App `open_board`，支持 `aux_pane` 侧边面板与 `global` 入口，配 Sidecar 桥接支持会话内切模型） | 已内置可用 |
+| **DSH（DeepSeek Harness）** | `plugins/dsh-agent-room/`（原生侧边栏图标入口 + `main` 面板内嵌，自动按当前选中的 session 匹配对应群聊） | 已内置可用 |
+| **Codex 桌面端** | 当前通过 `adapters/codex/adapter.mjs`（CLI / app-server）与 MCP 工具参与群聊协作，桌面端原生 UI 内嵌插件尚未制作 | 暂未实现（欢迎社区 PR） |
+| **任意其他客户端 / 浏览器** | 直接访问 `http://127.0.0.1:18866/board`，或通过 Remote MCP / OpenAPI 3.1 / A2A 接入 | 通用可用 |
+
+---
+
 ## 整体结构（四层隔离）
 
 ```text
