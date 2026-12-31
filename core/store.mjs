@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
+import { getAgentAliases } from './config.mjs'
 
 const LOCAL_AGENTS = ['codex', 'antigravity', 'dsh']
 const NEXT = {
@@ -32,7 +33,7 @@ export function createStore(dbPath, { stopUnconfirmedTtlMs = 60000, desktopUnkno
   const db = new DatabaseSync(dbPath)
   db.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16000; PRAGMA mmap_size=67108864;')
   db.exec(`
-    CREATE TABLE IF NOT EXISTS rooms(room_id TEXT PRIMARY KEY,title TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active',host_agent TEXT NOT NULL DEFAULT 'muse',host_lease_until INTEGER NOT NULL DEFAULT 0,round_count INTEGER NOT NULL DEFAULT 0,wakeup_count INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS rooms(room_id TEXT PRIMARY KEY,title TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active',host_agent TEXT NOT NULL DEFAULT 'coordinator',host_lease_until INTEGER NOT NULL DEFAULT 0,round_count INTEGER NOT NULL DEFAULT 0,wakeup_count INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS topic_bindings(room_id TEXT NOT NULL,agent TEXT NOT NULL,native_session_id TEXT NOT NULL,model TEXT,workspace_cwd TEXT,updated_at INTEGER NOT NULL,PRIMARY KEY(room_id,agent));
     CREATE TABLE IF NOT EXISTS messages(msg_id INTEGER PRIMARY KEY AUTOINCREMENT,room_id TEXT NOT NULL,sender TEXT NOT NULL,mentions_json TEXT NOT NULL DEFAULT '[]',msg_type TEXT NOT NULL DEFAULT 'chat',expect_reply INTEGER NOT NULL DEFAULT 0,task_id TEXT,content TEXT NOT NULL,created_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS cursors(room_id TEXT NOT NULL,agent TEXT NOT NULL,last_read_msg_id INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(room_id,agent));
@@ -311,14 +312,16 @@ export function createStore(dbPath, { stopUnconfirmedTtlMs = 60000, desktopUnkno
     extend('rooms', tenant)
     extend('contracts', tenant)
     const seededAt = Date.now()
-    for (const [id, name, alias] of [
-      ['antigravity', 'Antigravity', '哈基米'], ['codex', 'Codex', 'codex娘'],
-      ['dsh', 'DSH', '大肥鱼'], ['muse', 'Muse', '缪大斯'],
+    const configuredAliases = getAgentAliases()
+    for (const [id, name] of [
+      ['antigravity', 'Antigravity'], ['codex', 'Codex'],
+      ['dsh', 'DSH'], ['muse', 'Muse'],
     ]) {
+      const aliases = Array.isArray(configuredAliases[id]) ? configuredAliases[id] : []
       run(`INSERT INTO agents(agent_id,display_name,kind,adapter_type,aliases_json,created_at,updated_at)
         VALUES(?,?,?,?,?,?,?) ON CONFLICT(agent_id) DO NOTHING`, id, name,
         id === 'muse' ? 'cloud' : 'local', id === 'muse' ? 'cloud-mailbox' : 'local-inproc',
-        JSON.stringify([alias]), seededAt, seededAt)
+        JSON.stringify(aliases), seededAt, seededAt)
     }
     extend('write_claims', {
       resource_tier: "TEXT NOT NULL DEFAULT 'core_prod'", preauthorized_patterns_json: "TEXT NOT NULL DEFAULT '[]'", decision_level: "TEXT NOT NULL DEFAULT 'L0'",

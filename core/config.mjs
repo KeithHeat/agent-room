@@ -45,3 +45,21 @@ export function getOwnerId() {
 export function getOwnerDisplayName() {
   return String(first(process.env.AGENT_ROOM_OWNER_NAME, localConfig().ownerDisplayName, 'Owner'))
 }
+
+export function getDefaultRoomTitle() {
+  return String(first(process.env.AGENT_ROOM_DEFAULT_TITLE, localConfig().defaultRoomTitle, 'Main Room'))
+}
+
+export function getDefaultHostAgent() {
+  return String(first(process.env.AGENT_ROOM_HOST_AGENT, localConfig().defaultHostAgent, 'coordinator'))
+}
+
+export function getAgentAliases() {
+  const raw = localConfig().agentAliases
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const out = {}
+  for (const [id, list] of Object.entries(raw)) {
+    if (Array.isArray(list)) out[id] = list.map((x) => String(x || '').trim()).filter(Boolean)
+  }
+  return out
+}

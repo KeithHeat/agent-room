@@ -474,7 +474,7 @@ test('Pixel UI mock default: recent non-archived room, archived fallback and exp
   const explicit = createPixelHarness({ search: '?mock=1&room=main-group' });
   await explicit.ready;
   assert.equal(explicit.run('currentRoom'), 'main-group', 'explicit mock room is not replaced by the newer room');
-  assert.ok(explicit.element('roomTitleWrap').innerHTML.includes('四家工作群（主群）'));
+  assert.ok(explicit.element('roomTitleWrap').innerHTML.includes('Main Room'));
 });
 
 test('Pixel UI mock session: bound rooms, archived preference, explicit room and unknown-session fallback', async () => {

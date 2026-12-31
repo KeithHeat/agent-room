@@ -86,7 +86,9 @@ test('disabled and unknown identities cannot participate', t => {
     assert.throws(() => router.cancelTask({ taskId, sender }), /invalid member/)
   }
   assert.deepEqual(router.resolveMentions({ sender: 'keith', content: '@外援 @ext-bot' }), [])
-  assert.deepEqual(resolveMentions({ sender: 'keith', content: '@大肥鱼 @codex娘' }), ['dsh','codex'])
+  store.registerAgent({ agentId: 'dsh', aliases: ['dev-bot'] })
+  store.registerAgent({ agentId: 'codex', aliases: ['code-bot'] })
+  assert.deepEqual(resolveMentions({ sender: 'keith', content: '@dev-bot @code-bot', store }), ['dsh','codex'])
 })
 
 test('router publishes scoped events and tolerates a broken bus', t => {

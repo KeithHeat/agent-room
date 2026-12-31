@@ -15,8 +15,12 @@ function memory(t) {
 test('registry resolves seeded and dynamic aliases and keeps grants server-owned', t => {
   const s = memory(t)
   assert.equal(s.listAgents().length, 4)
+  s.registerAgent({ agentId: 'antigravity', aliases: ['agy-alias'] })
+  s.registerAgent({ agentId: 'codex', aliases: ['cdx-alias'] })
+  s.registerAgent({ agentId: 'dsh', aliases: ['dsh-alias'] })
+  s.registerAgent({ agentId: 'muse', aliases: ['muse-alias'] })
   for (const [alias, id] of Object.entries({
-    哈基米: 'antigravity', Codex娘: 'codex', 大肥鱼: 'dsh', 缪大斯: 'muse',
+    'agy-alias': 'antigravity', 'CDX-ALIAS': 'codex', 'dsh-alias': 'dsh', 'muse-alias': 'muse',
     所有人: 'all', ALL: 'all', keith: 'keith',
   })) assert.equal(s.resolveAgentAlias(alias), id)
   assert.equal(s.getAgent('muse').adapterType, 'cloud-mailbox')

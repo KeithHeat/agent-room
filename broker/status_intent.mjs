@@ -1,12 +1,15 @@
 // Conservative routing for short status/progress questions in the public message layer.
 // This module only inspects text and Broker task rows. It never calls a model or a native executor.
 
+import { getAgentAliases } from '../core/config.mjs'
+
 const AGENTS = new Set(['muse', 'codex', 'dsh', 'antigravity'])
+const configuredAliases = getAgentAliases()
 const ALIASES = {
-  muse: ['缪大斯', 'muse'],
-  codex: ['codex娘', 'codex'],
-  dsh: ['大肥鱼', 'dsh'],
-  antigravity: ['哈基米', 'antigravity'],
+  muse: [...(configuredAliases.muse || []), 'muse'],
+  codex: [...(configuredAliases.codex || []), 'codex'],
+  dsh: [...(configuredAliases.dsh || []), 'dsh'],
+  antigravity: [...(configuredAliases.antigravity || []), 'antigravity'],
 }
 const ACTIVE_STATES = new Set(['accepted', 'running', 'claimed', 'delivered', 'cancel_requested'])
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

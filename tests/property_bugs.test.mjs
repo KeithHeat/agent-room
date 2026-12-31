@@ -128,14 +128,18 @@ test('PB-04: Keith stays exempt from Agent windows; agents are throttled (not re
     } finally { store.close() }
   }
 })
-test('PB-05..07: Single message per submit, Chinese aliases, single-agent+@keith allowed (CE-05), silent multi-@ allowed, valid @muse msgId', () => {
+test('PB-05..07: Single message per submit, registered aliases, single-agent+@keith allowed (CE-05), silent multi-@ allowed, valid @muse msgId', () => {
   const rng = makeRng(0xA6E05)
   const aliases = [
-    ['@哈基米', 'antigravity'], ['@Codex娘', 'codex'], ['@大肥鱼', 'dsh'], ['@缪大斯', 'muse'],
+    ['@助手甲', 'antigravity'], ['@助手乙', 'codex'], ['@助手丙', 'dsh'], ['@助手丁', 'muse'],
     ['@antigravity', 'antigravity'], ['@codex', 'codex'], ['@dsh', 'dsh'], ['@muse', 'muse'],
   ]
   for (let i = 0; i < 60; i++) {
     const { store, router, ts } = makeWorld()
+    store.registerAgent({ agentId: 'antigravity', aliases: ['助手甲'] })
+    store.registerAgent({ agentId: 'codex', aliases: ['助手乙'] })
+    store.registerAgent({ agentId: 'dsh', aliases: ['助手丙'] })
+    store.registerAgent({ agentId: 'muse', aliases: ['助手丁'] })
     try {
       const [tag, expected] = pick(rng, aliases)
       const key = `k-${i}`

@@ -1,14 +1,16 @@
 import { EventEmitter } from 'node:events'
+import { getAgentAliases } from './config.mjs'
 
 export const WAKEUP_WINDOW_MS = 10 * 60 * 1000, AGENT_DIRECT_WAKEUP_LIMIT = 12,
   AGENT_BROADCAST_WAKEUP_LIMIT = 2, MAX_PAIR_PINGPONG_ROUNDS = 4,
   MAX_DELEGATE_DEPTH = 3, MAX_MENTION_HOPS = 2, MAX_AUTO_FOLLOWUPS = 5
 // Legacy broadcast order and fallback for callers without a registry.
+const configuredAliases = getAgentAliases()
 const fallback = [
-  { agentId: 'muse', aliases: ['缪大斯'], adapterType: 'cloud-mailbox' },
-  { agentId: 'codex', aliases: ['codex娘'] },
-  { agentId: 'dsh', aliases: ['大肥鱼'] },
-  { agentId: 'antigravity', aliases: ['哈基米'] },
+  { agentId: 'muse', aliases: configuredAliases.muse || [], adapterType: 'cloud-mailbox' },
+  { agentId: 'codex', aliases: configuredAliases.codex || [] },
+  { agentId: 'dsh', aliases: configuredAliases.dsh || [] },
+  { agentId: 'antigravity', aliases: configuredAliases.antigravity || [] },
 ]
 const active = store => store?.listAgents?.({ status: 'active' }) ?? fallback
 const order = new Map(fallback.map((a, i) => [a.agentId, i]))

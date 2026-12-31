@@ -271,7 +271,7 @@ const mockState = (() => {
       'mock-session-revive': ['room-archive-01', 'main-group']
     },
     rooms: [
-      { room_id: 'main-group', title: '四家工作群（主群）', status: 'active', msg_count: 5, active_task_count: 1, created_at: now - 400000 },
+      { room_id: 'main-group', title: 'Main Room', status: 'active', msg_count: 5, active_task_count: 1, created_at: now - 400000 },
       { room_id: 'room-ui-pixel', title: '像素前端重构验收', status: 'active', msg_count: 2, active_task_count: 0, created_at: now - 300000 },
       { room_id: 'room-archive-01', title: '旧版接口排查归档', status: 'archived', msg_count: 1, active_task_count: 0, created_at: now - 90000000 }
     ],
@@ -584,7 +584,7 @@ async function mockApi(p, opts = {}) {
         {
           msgId: 1,
           roomId: 'main-group',
-          roomTitle: '四家工作群（主群）',
+          roomTitle: 'Main Room',
           sender: 'keith',
           preview: '@所有人 新版像素复古前端已经定稿，大家同步一下各自的检查项。',
           createdAt: now - 320000,
@@ -4276,7 +4276,7 @@ function campaignModalHtml() {
   const roomMap = new Map();
   for (const r of (Array.isArray(lastRooms) ? lastRooms : [])) if (r && r.room_id) roomMap.set(r.room_id, r.title || r.room_id);
   if (d.roomId && !roomMap.has(d.roomId)) roomMap.set(d.roomId, d.roomId);
-  if (!roomMap.size) roomMap.set('main-group', '四家工作群（主群）');
+  if (!roomMap.size) roomMap.set('main-group', 'Main Room');
   const roomOpts = Array.from(roomMap.entries()).map(([id, label]) =>
     '<option value="' + esc(id) + '"' + (id === d.roomId ? ' selected' : '') + '>' + esc(label) + '</option>'
   ).join('');

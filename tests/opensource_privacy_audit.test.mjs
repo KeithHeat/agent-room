@@ -92,3 +92,15 @@ test('privacy audit: open-source templates and README exist and are valid', () =
   assert.ok(readme.includes('Adapter Contract'), 'README must document adapter contract')
   assert.ok(readme.includes('设置中心'), 'README must document settings center')
 })
+
+test('privacy audit: core and broker code have no hardcoded personal room titles or private nicknames', () => {
+  const hits = []
+  const personalRe = /四家工作群|哈基米|大肥鱼|缪大斯|codex娘/i
+  for (const rel of trackedFiles()) {
+    if (!rel.startsWith('core/') && !rel.startsWith('broker/')) continue
+    if (rel.endsWith('.png') || rel.endsWith('.jpg') || rel.endsWith('.ico') || rel.endsWith('.woff2')) continue
+    const text = fs.readFileSync(path.join(repoRoot, rel), 'utf8')
+    if (text && personalRe.test(text)) hits.push(rel)
+  }
+  assert.deepEqual(hits, [], 'found hardcoded personal seed/nickname in runtime code: ' + hits.join(', '))
+})

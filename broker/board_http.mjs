@@ -16,6 +16,7 @@ import { createContractService } from '../core/contracts.mjs'
 import { createEventBus } from '../core/event_bus.mjs'
 import { createGatewaysRuntime } from '../gateways/index.mjs'
 import { createControlService } from './control_service.mjs'
+import { getDefaultRoomTitle } from '../core/config.mjs'
 
 const BROKER_DIR = path.dirname(fileURLToPath(import.meta.url))
 const ASSETS_DIR = path.join(BROKER_DIR, 'assets')
@@ -280,7 +281,7 @@ export function startBoardHttpServer({ mnemonDir, skillsDir, authenticate, store
       return { dispatched: true, msgId: posted.msgId, wakeups: posted.wakeups }
     } : null,
   }))
-  store.ensureRoom('main-group', '四家工作群（主群）')
+  store.ensureRoom('main-group', getDefaultRoomTitle())
   const resolveUploadsDir = () => {
     try {
       const rows = store.all('PRAGMA database_list')
