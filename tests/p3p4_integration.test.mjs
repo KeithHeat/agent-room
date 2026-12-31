@@ -104,14 +104,23 @@ test('P3P4-INT HTTP end-to-end: agent card, OpenAPI, pairing -> scoped token -> 
 
 test('P3P4-INT Production DB copy upgrades cleanly to P3+P4 schema (agents, review_gates, tenant_id) and stays rollback-safe', (t) => {
   const prodDb = process.env.AGENT_ROOM_PROD_DB || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'broker.db')
-  if (!fs.existsSync(prodDb)) return t.skip('production broker.db not present')
-
   const dir = makeTmpDir(t, 'p3p4-prod-')
   const workDb = path.join(dir, 'broker.db')
   const backupDb = path.join(dir, 'broker.backup.db')
-  fs.copyFileSync(prodDb, workDb)
-  for (const suffix of ['-wal', '-shm']) {
-    if (fs.existsSync(prodDb + suffix)) fs.copyFileSync(prodDb + suffix, workDb + suffix)
+
+  if (fs.existsSync(prodDb)) {
+    fs.copyFileSync(prodDb, workDb)
+    for (const suffix of ['-wal', '-shm']) {
+      if (fs.existsSync(prodDb + suffix)) fs.copyFileSync(prodDb + suffix, workDb + suffix)
+    }
+  } else {
+    const seedStore = createStore(workDb)
+    seedStore.ensureRoom('main-group', 'Main Group')
+    seedStore.run(
+      'INSERT INTO messages(room_id,sender,mentions_json,msg_type,content,expect_reply,task_id,created_at) VALUES(?,?,?,?,?,?,?,?)',
+      'main-group', 'user', '[]', 'chat', 'p3p4 seed message', 0, null, Date.now(),
+    )
+    seedStore.close()
   }
   fs.copyFileSync(workDb, backupDb)
   const backupSha = createHash('sha256').update(fs.readFileSync(backupDb)).digest('hex')
