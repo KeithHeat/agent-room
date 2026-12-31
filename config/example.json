@@ -1,0 +1,8 @@
+{
+  "workspaceRoot": "/absolute/path/to/workspace",
+  "mnemonDir": null,
+  "skillsDir": "skills",
+  "pipeName": "\\\\.\\pipe\\LOCAL\\agent-room-broker-v1",
+  "ownerId": "keith",
+  "ownerDisplayName": "Owner"
+}

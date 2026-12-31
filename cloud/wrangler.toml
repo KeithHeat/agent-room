@@ -1,0 +1,19 @@
+name = "agentbroker-mailbox"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+
+routes = [
+  { pattern = "mailbox.inferclaw.cloud", custom_domain = true }
+]
+
+# Set MAILBOX_SECRETS as a Worker secret containing a JSON object keyed by
+# muse, antigravity, codex, dsh, pc-broker and admin.
+# Local development only: wrangler dev --var ALLOW_MEMORY:true
+# D1 is required for durable mailboxes. KV is optional.
+[[d1_databases]]
+binding = "DB"
+database_name = "agentbroker-mailbox"
+database_id = "ad0fcfa8-65b5-44c4-aab6-87ef8cf2b9b6"
+# [[kv_namespaces]]
+# binding = "KV"
+# id = "<KV ID>"

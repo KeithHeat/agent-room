@@ -1,0 +1,6 @@
+{
+  "name": "antigravity-agent-room",
+  "displayName": "Agent Room Bridge",
+  "version": "0.1.0",
+  "description": "Localhost-only Antigravity sidecar bridge for Agent Room in-session model switching."
+}

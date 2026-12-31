@@ -1,0 +1,20 @@
+# Local state, credentials, logs and generated dependencies — never commit
+secrets/
+data/
+logs/
+node_modules/
+.dsh-orch/
+cloud/.wrangler/
+uploads/
+config/local.json
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.token
+*.pem
+*.tmp
+*.log

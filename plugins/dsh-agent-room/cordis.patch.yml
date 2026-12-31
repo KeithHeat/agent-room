@@ -1,0 +1,5 @@
+# @local/dsh-agent-room bundle patch
+# Additive insert row only; the browser half adds the left-sidebar entry and main panel.
+- insert:
+    - id: ui-agent-room
+      name: "@local/dsh-agent-room"

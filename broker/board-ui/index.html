@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AGENT ROOM · 多 Agent 协作工作群</title>
+<link rel="icon" href="data:,"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./styles.css"/>
+</head>
+<body>
+<div class="app">
+<main>
+  <div class="backdrop" onclick="closeDrawers()"></div>
+
+  <aside class="left">
+    <div class="brand">
+      <div class="brand-top">
+        <div class="wordmark">AGENT<br/><span>ROOM</span></div>
+        <button class="btn icon-btn" type="button" onclick="togglePane('left')" title="折叠左侧栏">&laquo;</button>
+      </div>
+      <button class="btn pri full-btn" id="newTopicBtn" type="button" onclick="openNewTopic()">+ NEW TOPIC</button>
+      <div class="inline-box" id="newTopicBox">
+        <input id="newTopicInput" placeholder="输入新话题名称..." maxlength="200"/>
+        <div class="inline-actions">
+          <button class="btn pri" type="button" style="flex:1;justify-content:center" onclick="submitNewRoom()">创建</button>
+          <button class="btn" type="button" onclick="cancelNewTopic()">取消</button>
+        </div>
+      </div>
+    </div>
+    <div class="pane-label">
+      <span>ROOMS</span>
+      <button class="arch-toggle" id="toggleArchBtn" type="button" onclick="toggleHideArchived()" title="隐藏或显示已归档会话">&#9744; 隐藏归档</button>
+    </div>
+    <div class="scroll" id="roomList"></div>
+  </aside>
+
+  <section class="center">
+    <header class="chead">
+      <div class="hleft">
+        <button class="btn" id="btnLeft" type="button" onclick="togglePane('left')">&#9776; ROOMS</button>
+        <div id="roomTitleWrap">
+          <div class="topic-title" id="roomHeader">加载中...</div>
+          <button class="r-act" id="btnRenameRoom" type="button" onclick="beginRename(currentRoom,'header')" title="修改群名">&#9998;</button>
+        </div>
+      </div>
+      <div class="hright">
+        <div class="ext-btns" id="extPanelBtns"></div>
+        <button class="btn icon-btn settings-btn" id="btnSettings" type="button" title="设置" aria-label="打开设置" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
+    </header>
+
+    <div class="pstrip">
+      <span>&#9632; ALL AGENTS PAUSED · 自动唤醒已冻结</span>
+      <span>HOLD RESUME 600MS</span>
+    </div>
+
+    <div class="feed-wrap">
+      <div class="feed" id="msgList"></div>
+    </div>
+
+    <div class="collab-panel" id="extPanelHost" hidden></div>
+    <div class="settings-overlay" id="settingsOverlay" hidden></div>
+
+    <div class="comp">
+      <!-- 悬浮像素宠物位：无底色、无边框，直接浮在输入框正上方；替换自定义宠物代码可直接挂载 #petStage -->
+      <div class="pet-stage" id="petStage" data-pet-slot="true" aria-label="像素宠物悬浮区"></div>
+
+      <div class="at-menu" id="atMenu"></div>
+
+      <div class="mbar-wrap">
+        <button class="btn icon-btn upload-btn" id="uploadFileBtn" type="button" title="上传文件或图片" aria-label="上传文件或图片">&#128206;</button>
+        <input id="uploadFileInput" type="file" multiple hidden/>
+        <div class="mbar" id="mentionBar"></div>
+        <div class="cact-bar" id="composerActions" aria-label="输入框快捷操作"></div>
+      </div>
+
+      <div class="cbox">
+        <div class="cbox-grip" id="composerResizeHandle" role="separator" aria-orientation="horizontal" aria-label="拖动调节输入框高度" title="上下拖动调节输入框高度（双击恢复默认）"><span></span></div>
+        <div class="attach-bar" id="attachmentBar" hidden></div>
+        <textarea id="msgInput" placeholder="输入指令或消息，点击上方 @ 选人，Ctrl+Enter 发送..."></textarea>
+        <div class="cfoot">
+          <div class="mrow">
+            <label class="mtag-box c-antigravity">
+              <span class="m-lbl">agy:</span>
+              <select id="agyModel" aria-label="Antigravity 模型"></select>
+              <select id="agyEffort" class="eff-sel" title="思考等级" aria-label="Antigravity 思考等级"></select>
+            </label>
+            <label class="mtag-box c-codex">
+              <span class="m-lbl">codex:</span>
+              <select id="codexModel" aria-label="Codex 模型"></select>
+              <select id="codexEffort" class="eff-sel" title="思考等级" aria-label="Codex 思考等级"></select>
+            </label>
+            <label class="mtag-box c-dsh">
+              <span class="m-lbl">dsh:</span>
+              <select id="dshModel" aria-label="DSH 模型"></select>
+              <select id="dshEffort" class="eff-sel" title="思考等级" aria-label="DSH 思考等级"></select>
+            </label>
+          </div>
+          <div class="send-wrap">
+            <span class="kbd-hint">Ctrl+&#8629;</span>
+            <button class="send-sq" id="sendBtn" type="button" onclick="sendMsg()" title="发送 (Ctrl+Enter)">SEND &#9650;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div class="rhead">
+      <span class="rhead-title">TASKS <span id="taskCount" class="rhead-cnt">0</span></span>
+      <button class="btn icon-btn" type="button" onclick="togglePane('right')" title="折叠右侧栏">&raquo;</button>
+    </div>
+    <div class="scroll" id="taskList"></div>
+  </aside>
+</main>
+
+<footer class="sb">
+  <div class="sb-left">
+    <span class="sb-dot" id="sbDot">&#9632;</span>
+    <span id="sbStatus">BROKER READY</span>
+    <span class="sb-run" id="sbRunning" role="status" aria-live="polite">
+      <span class="sb-pulse" aria-hidden="true"></span>
+      <span id="sbRunningText"></span>
+    </span>
+  </div>
+  <div class="sb-right">
+    <span id="sbPid">PID --</span>
+    <span class="sb-sep">|</span>
+    <span id="sbMsgs">0 MSGS</span>
+    <span class="sb-sep">|</span>
+    <span id="sbClock">--:--:--</span>
+  </div>
+</footer>
+</div>
+<div id="toastStack"></div>
+<div class="ctx-menu" id="boardContextMenu" role="menu" hidden></div>
+<script src="./dual-mascot-rig.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
